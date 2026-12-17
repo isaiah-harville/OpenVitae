@@ -15,6 +15,7 @@ repos:
       - id: end-of-file-fixer
       - id: check-yaml
         args: [--allow-multiple-documents]
+        exclude: ^helm/openvitae/templates/
       - id: check-added-large-files
       - id: check-merge-conflict
       - id: detect-private-key
@@ -25,6 +26,7 @@ repos:
     rev: v1.38.0
     hooks:
       - id: yamllint
+        exclude: ^helm/openvitae/templates/
         args:
           - -s
           - -d
@@ -41,6 +43,13 @@ repos:
 
   - repo: local
     hooks:
+      - id: helm-lint
+        name: helm lint (chart)
+        language: system
+        entry: helm lint --strict helm/openvitae
+        pass_filenames: false
+        files: ^helm/
+
       # uv project lives in backend/, so run uv there rather than at the repo root.
       - id: uv-lock
         name: uv lock (backend)
