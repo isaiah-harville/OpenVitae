@@ -52,7 +52,7 @@ def test_blog_posts_follow_site_setting_and_publication_state():
         backup_bytes = client.get("/api/backup").content
         with zipfile.ZipFile(io.BytesIO(backup_bytes)) as archive:
             backed_up = json.loads(archive.read("data.json"))
-        assert backed_up["version"] == 3
+        assert backed_up["version"] == 4
         assert len(backed_up["blog_posts"]) == 2
         assert client.get("/api/blog").status_code == 404
         config.features = {**config.features, "blog": True}
