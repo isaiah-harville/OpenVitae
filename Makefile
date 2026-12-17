@@ -7,7 +7,7 @@ hooks:
 
 backend:
 	cd backend && uv sync --frozen && uv run ruff format --check . && uv run ruff check .
-	scripts/with-test-db.sh sh -c 'cd backend && uv run alembic upgrade head && uv run pytest -q'
+	scripts/with-test-db.sh sh -c 'cd backend && uv run alembic upgrade head && uv run alembic check && uv run pytest -q'
 
 mcp:
 	cd mcp-server && uv sync --frozen && uv run ruff format --check . && uv run ruff check . && uv run pytest -q
