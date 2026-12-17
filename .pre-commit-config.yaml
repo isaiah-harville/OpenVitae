@@ -43,6 +43,24 @@ repos:
 
   - repo: local
     hooks:
+      - id: no-pip-requirements
+        name: Python dependencies go in pyproject.toml via `uv add`, not requirements files
+        language: fail
+        entry: requirements files are not used
+        files: (^|/)requirements[^/]*\.txt$
+
+      - id: no-foreign-js-lockfiles
+        name: the frontend uses bun (`bun add`); delete npm, yarn and pnpm lockfiles
+        language: fail
+        entry: only bun.lock is allowed
+        files: (^|/)(package-lock\.json|yarn\.lock|pnpm-lock\.yaml)$
+
+      - id: no-minio-images
+        name: MinIO no longer publishes images; object storage runs SeaweedFS
+        language: pygrep
+        entry: (minio/minio|quay\.io/minio|bitnami/minio)
+        files: ^(compose\.yml|helm/)
+
       - id: helm-lint
         name: helm lint (chart)
         language: system
