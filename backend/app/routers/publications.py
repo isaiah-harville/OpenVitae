@@ -11,6 +11,7 @@ from ..schemas import (
 )
 from ..security import get_current_user
 from ..storage import presigned_url
+from ..utils import find_by_ids
 
 router = APIRouter(prefix="/api/publications", tags=["publications"])
 
@@ -19,12 +20,6 @@ def _to_out(pub: Publication) -> PublicationOut:
     out = PublicationOut.model_validate(pub)
     out.file_url = presigned_url(pub.file_key)
     return out
-
-
-def _resolve_tags(db: Session, tag_ids: list[int]) -> list[Tag]:
-    if not tag_ids:
-        return []
-    return db.query(Tag).filter(Tag.id.in_(tag_ids)).all()
 
 
 @router.get("", response_model=list[PublicationOut])
@@ -91,7 +86,7 @@ def create_publication(
 ):
     data = payload.model_dump(exclude={"tag_ids"})
     pub = Publication(**data)
-    pub.tags = _resolve_tags(db, payload.tag_ids)
+    pub.tags = find_by_ids(db, Tag, payload.tag_ids)
     db.add(pub)
     db.commit()
     db.refresh(pub)
@@ -112,7 +107,7 @@ def update_publication(
     for field, value in data.items():
         setattr(pub, field, value)
     if payload.tag_ids is not None:
-        pub.tags = _resolve_tags(db, payload.tag_ids)
+        pub.tags = find_by_ids(db, Tag, payload.tag_ids)
     db.commit()
     db.refresh(pub)
     return _to_out(pub)

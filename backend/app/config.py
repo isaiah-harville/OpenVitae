@@ -10,7 +10,6 @@ class Settings(BaseSettings):
 
     # Core
     app_name: str = "OpenVitae"
-    environment: str = "development"
 
     # Database
     database_url: str = "postgresql+psycopg2://openvitae:openvitae@localhost:5432/openvitae"
@@ -25,7 +24,6 @@ class Settings(BaseSettings):
     auth_mode: str = "jwt"
     # Header names the trusted proxy sets (Authelia defaults shown).
     proxy_auth_email_header: str = "Remote-Email"
-    proxy_auth_name_header: str = "Remote-Name"
     proxy_auth_groups_header: str = "Remote-Groups"
     # If set, the proxy-authenticated user must belong to this group to reach the admin.
     proxy_auth_required_group: str = ""

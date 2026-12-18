@@ -7,11 +7,11 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from ..database import get_db
-from ..models import Publication, SiteConfig, User
+from ..models import Publication, User
 from ..pub_import import ParsedPub, fetch_doi, fetch_orcid_works, parse_bibtex
 from ..schemas import BibtexImportRequest, DoiImportRequest, ImportResult, OrcidImportRequest
 from ..security import get_current_user
-from ..storage import delete_object, presigned_url, upload_fileobj
+from .uploads import replace_headshot
 
 router = APIRouter(prefix="/api/import", tags=["import"])
 
@@ -176,14 +176,4 @@ def import_github_headshot(
     except (urllib.error.URLError, TimeoutError) as exc:
         raise HTTPException(status_code=502, detail="Could not fetch avatar") from exc
 
-    config = db.get(SiteConfig, 1)
-    if config is None:
-        config = SiteConfig(id=1, profile={}, theme={}, features={})
-        db.add(config)
-    if config.headshot_key:
-        delete_object(config.headshot_key)
-
-    key = upload_fileobj(io.BytesIO(data), content_type, "headshots", "github-avatar.png")
-    config.headshot_key = key
-    db.commit()
-    return {"headshot_url": presigned_url(key)}
+    return replace_headshot(db, io.BytesIO(data), content_type, "github-avatar.png")
