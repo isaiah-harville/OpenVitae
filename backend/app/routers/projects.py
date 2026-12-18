@@ -6,7 +6,7 @@ from ..models import Project, Skill, Tag, User
 from ..schemas import ProjectCreate, ProjectOut, ProjectUpdate, ReorderRequest
 from ..security import get_current_user
 from ..storage import delete_object, presigned_url
-from ..utils import slugify, unique_slug
+from ..utils import find_by_ids, slugify, unique_slug
 
 router = APIRouter(prefix="/api/projects", tags=["projects"])
 
@@ -17,18 +17,6 @@ def _to_out(project: Project) -> ProjectOut:
         url for key in (project.screenshot_keys or []) if (url := presigned_url(key))
     ]
     return out
-
-
-def _resolve_tags(db: Session, tag_ids: list[int]) -> list[Tag]:
-    if not tag_ids:
-        return []
-    return db.query(Tag).filter(Tag.id.in_(tag_ids)).all()
-
-
-def _resolve_skills(db: Session, skill_ids: list[int]) -> list[Skill]:
-    if not skill_ids:
-        return []
-    return db.query(Skill).filter(Skill.id.in_(skill_ids)).all()
 
 
 @router.get("", response_model=list[ProjectOut])
@@ -47,8 +35,8 @@ def create_project(
     data = payload.model_dump(exclude={"tag_ids", "skill_ids"})
     project = Project(**data)
     project.slug = unique_slug(db, Project, slugify(payload.name, "project"))
-    project.tags = _resolve_tags(db, payload.tag_ids)
-    project.skills = _resolve_skills(db, payload.skill_ids)
+    project.tags = find_by_ids(db, Tag, payload.tag_ids)
+    project.skills = find_by_ids(db, Skill, payload.skill_ids)
     db.add(project)
     db.commit()
     db.refresh(project)
@@ -95,9 +83,9 @@ def update_project(
     if payload.name is not None:
         project.slug = unique_slug(db, Project, slugify(payload.name, "project"), project.id)
     if payload.tag_ids is not None:
-        project.tags = _resolve_tags(db, payload.tag_ids)
+        project.tags = find_by_ids(db, Tag, payload.tag_ids)
     if payload.skill_ids is not None:
-        project.skills = _resolve_skills(db, payload.skill_ids)
+        project.skills = find_by_ids(db, Skill, payload.skill_ids)
     db.commit()
     db.refresh(project)
     return _to_out(project)

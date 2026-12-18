@@ -5,6 +5,12 @@ from sqlalchemy.orm import Session
 from .database import Base
 
 
+def find_by_ids[M: Base](db: Session, model: type[M], ids: list[int]) -> list[M]:
+    if not ids:
+        return []
+    return db.query(model).filter(model.id.in_(ids)).all()
+
+
 def slugify(value: str, fallback: str = "item") -> str:
     slug = re.sub(r"[^a-z0-9]+", "-", value.strip().lower()).strip("-")
     return slug or fallback

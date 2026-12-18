@@ -86,16 +86,17 @@ def upload_headshot(
 ):
     if file.content_type not in IMAGE_TYPES:
         raise HTTPException(status_code=400, detail="Headshot must be an image (jpeg/png/webp/gif)")
+    return replace_headshot(db, file.file, file.content_type, file.filename or "headshot.jpg")
 
+
+def replace_headshot(db: Session, fileobj, content_type: str, filename: str) -> dict:
     config = db.get(SiteConfig, 1)
     if config is None:
         config = SiteConfig(id=1, profile={}, theme={}, features={})
         db.add(config)
-
     if config.headshot_key:
         delete_object(config.headshot_key)
-
-    key = upload_fileobj(file.file, file.content_type, "headshots", file.filename or "headshot.jpg")
+    key = upload_fileobj(fileobj, content_type, "headshots", filename)
     config.headshot_key = key
     db.commit()
     return {"headshot_url": presigned_url(key)}
