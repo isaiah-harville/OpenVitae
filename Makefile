@@ -1,24 +1,19 @@
-.PHONY: check hooks backend mcp frontend fmt up smoke
+.PHONY: check xfmt backend mcp frontend up smoke
 
-check: hooks backend mcp frontend
+check: xfmt backend mcp frontend
 
-hooks:
-	uvx pre-commit run --all-files --show-diff-on-failure
+xfmt:
+	xfmt --check .
 
 backend:
-	cd backend && uv sync --frozen && uv run ruff format --check . && uv run ruff check .
+	cd backend && uv sync --frozen
 	scripts/with-test-db.sh sh -c 'cd backend && uv run alembic upgrade head && uv run alembic check && uv run pytest -q'
 
 mcp:
-	cd mcp-server && uv sync --frozen && uv run ruff format --check . && uv run ruff check . && uv run pytest -q
+	cd mcp-server && uv sync --frozen && uv run pytest -q
 
 frontend:
-	cd frontend && bun install --frozen-lockfile && bunx biome ci . && bun run check && bun test && bun run build
-
-fmt:
-	cd backend && uv run ruff format . && uv run ruff check --fix .
-	cd mcp-server && uv run ruff format . && uv run ruff check --fix .
-	cd frontend && bunx biome check --write .
+	cd frontend && bun install --frozen-lockfile && bun test && bun run build
 
 up:
 	test -f .env || cp .env.example .env

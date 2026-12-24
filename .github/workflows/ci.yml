@@ -6,8 +6,7 @@ on:
   pull_request:
 
 jobs:
-  hooks:
-    name: Pre-commit hooks
+  xfmt:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -18,11 +17,10 @@ jobs:
         with:
           bun-version: latest
       - uses: azure/setup-helm@v4
-      - run: cd frontend && bun install --frozen-lockfile
-      - run: make hooks
+      - uses: Harville-Labs/xfmt@v0.5.1
 
   backend:
-    name: Backend (lint + migrations + tests)
+    name: Backend (migrations + tests)
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -43,7 +41,7 @@ jobs:
       - run: make backend
 
   mcp-server:
-    name: MCP server (lint + test)
+    name: MCP server (test)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -53,7 +51,7 @@ jobs:
       - run: make mcp
 
   frontend:
-    name: Frontend (lint + check + test + build)
+    name: Frontend (test + build)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

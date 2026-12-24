@@ -1,1 +1,62 @@
 required-version = "0.5.1"
+
+[[layer]]
+name = "security-owns-tokens"
+message = "Password hashing and token handling live in app/security.py. Call its helpers, or depend on get_current_user."
+paths = ["/backend/app/security.py", "/backend/tests/"]
+owns = ["jwt", "bcrypt"]
+
+[[check]]
+name = "no-passlib"
+message = "passlib 1.7.4 crashes with bcrypt 4 at startup. Hash with bcrypt in app/security.py."
+paths = ["/backend/**/*.py"]
+forbid-import = "passlib"
+bad = "from passlib.context import CryptContext"
+good = "from .security import hash_password"
+
+[[check]]
+name = "no-pip-requirements"
+message = "Python dependencies go in pyproject.toml with `uv add`. Delete the requirements file."
+run = "! git ls-files -co --exclude-standard | grep -E '(^|/)requirements[^/]*\\.txt$'"
+
+[[check]]
+name = "no-foreign-js-lockfiles"
+message = "The frontend uses bun (`bun add`). Delete npm, yarn and pnpm lockfiles."
+run = "! git ls-files -co --exclude-standard | grep -E '(^|/)(package-lock\\.json|yarn\\.lock|pnpm-lock\\.yaml)$'"
+
+[[check]]
+name = "no-minio-images"
+message = "MinIO no longer publishes images. Object storage runs SeaweedFS."
+paths = ["/compose.yml", "/helm/"]
+run = "! grep -rnE 'minio/minio|quay\\.io/minio|bitnami/minio' compose.yml helm"
+
+[[check]]
+name = "svelte-check"
+directory = "frontend"
+paths = [
+  "/frontend/src/",
+  "/frontend/package.json",
+  "/frontend/bun.lock",
+  "/frontend/tsconfig.json",
+]
+timeout = 300
+run = "bun install --frozen-lockfile && bun run check"
+
+[[check]]
+name = "helm-lint"
+paths = ["/helm/"]
+run = "helm lint --strict helm/openvitae"
+
+[[check]]
+name = "backend-lockfile"
+message = "Run `uv lock` in backend, and commit the result."
+directory = "backend"
+paths = ["/backend/pyproject.toml", "/backend/uv.lock"]
+run = "uv lock --check"
+
+[[check]]
+name = "mcp-lockfile"
+message = "Run `uv lock` in mcp-server, and commit the result."
+directory = "mcp-server"
+paths = ["/mcp-server/pyproject.toml", "/mcp-server/uv.lock"]
+run = "uv lock --check"

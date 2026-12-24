@@ -24,7 +24,6 @@ dependencies = [
 
 [dependency-groups]
 dev = [
-  "ruff>=0.8.0",
   "pytest>=8.3.0",
   "httpx>=0.28.0",
 ]
@@ -34,22 +33,3 @@ package = false
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
-
-[tool.ruff]
-line-length = 100
-target-version = "py312"
-extend-exclude = ["migrations"]
-force-exclude = true
-
-[tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B", "TID251"]
-ignore = ["B008"]
-
-[tool.ruff.lint.flake8-tidy-imports.banned-api]
-"passlib".msg = "passlib 1.7.4 crashes with bcrypt 4.x at startup. Hash with bcrypt in app/security.py."
-"bcrypt".msg = "Password hashing lives in app/security.py. Call its helpers."
-"jwt".msg = "Token handling lives in app/security.py. Depend on get_current_user instead."
-
-[tool.ruff.lint.per-file-ignores]
-"app/security.py" = ["TID251"]
-"tests/**" = ["TID251"]
