@@ -24,6 +24,15 @@ export function logout() {
   localStorage.removeItem("ov_token");
 }
 
+async function errorDetail(res: Response): Promise<string | undefined> {
+  try {
+    return (await res.json()).detail;
+  } catch (error) {
+    if (error instanceof SyntaxError) return undefined;
+    throw error;
+  }
+}
+
 async function req<T>(path: string, init: RequestInit = {}, auth = true): Promise<T> {
   const headers = new Headers(init.headers);
   if (auth && token()) headers.set("Authorization", `Bearer ${token()}`);
@@ -34,8 +43,7 @@ async function req<T>(path: string, init: RequestInit = {}, auth = true): Promis
     throw new Error("Session expired");
   }
   if (!res.ok) {
-    const detail = await res.json().catch(() => ({}));
-    throw new Error(detail.detail || `Request failed (${res.status})`);
+    throw new Error((await errorDetail(res)) || `Request failed (${res.status})`);
   }
   return res.status === 204 ? (undefined as T) : res.json();
 }

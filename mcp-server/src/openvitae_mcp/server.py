@@ -9,7 +9,8 @@ from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 
-from .client import OpenVitaeClient, OpenVitaeError, Settings
+from .client import OpenVitaeClient, OpenVitaeError
+from .settings import Settings
 
 INSTRUCTIONS = """\
 Tools for editing an OpenVitae site: a config-driven personal CV / portfolio.

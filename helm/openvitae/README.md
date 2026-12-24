@@ -131,7 +131,8 @@ or, under Flux, `valuesFrom` (so nothing sensitive sits in plaintext values).
 ## Secrets
 
 Sensitive env (`DATABASE_URL`, `JWT_SECRET`, `ADMIN_PASSWORD`, S3 keys) is
-rendered into a Secret. To manage it yourself, create a Secret with those keys
-and set `existingSecret=<name>`.
+rendered into a Secret. To manage it yourself, create a Secret with the keys
+`DATABASE_URL`, `JWT_SECRET`, `ADMIN_PASSWORD`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`
+and optionally `API_TOKEN`, and set `existingSecret=<name>`.
 
 See [values.yaml](values.yaml) for all options.

@@ -102,7 +102,7 @@ def _fetch_github_user(username: str) -> dict:
         headers={"Accept": "application/vnd.github+json", "User-Agent": "OpenVitae"},
     )
     try:
-        with urllib.request.urlopen(req, timeout=10) as resp:  # noqa: S310 (fixed host)
+        with urllib.request.urlopen(req, timeout=10) as resp:
             return json.loads(resp.read())
     except urllib.error.HTTPError as exc:
         if exc.code == 404:
@@ -119,7 +119,7 @@ def _fetch_profile_readme(username: str) -> str | None:
         headers={"Accept": "application/vnd.github.raw", "User-Agent": "OpenVitae"},
     )
     try:
-        with urllib.request.urlopen(req, timeout=10) as resp:  # noqa: S310 (fixed host)
+        with urllib.request.urlopen(req, timeout=10) as resp:
             text = resp.read().decode("utf-8").strip()
             return text or None
     except (urllib.error.URLError, TimeoutError, ValueError):
@@ -165,7 +165,7 @@ def import_github_headshot(
 
     req = urllib.request.Request(avatar_url, headers={"User-Agent": "OpenVitae"})
     try:
-        with urllib.request.urlopen(req, timeout=10) as resp:  # noqa: S310
+        with urllib.request.urlopen(req, timeout=10) as resp:
             data = resp.read()
             content_type = resp.headers.get("Content-Type", "image/jpeg")
     except (urllib.error.URLError, TimeoutError) as exc:

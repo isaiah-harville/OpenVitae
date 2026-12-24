@@ -8,12 +8,9 @@ let password = $state("");
 let message = $state("");
 let loading = $state(false);
 onMount(() => {
-  api
-    .getAuthMode()
-    .then(({ mode }) => {
-      if (mode === "proxy") goto("/admin");
-    })
-    .catch(() => {});
+  api.getAuthMode().then(({ mode }) => {
+    if (mode === "proxy") goto("/admin");
+  });
 });
 async function login(event: SubmitEvent) {
   event.preventDefault();

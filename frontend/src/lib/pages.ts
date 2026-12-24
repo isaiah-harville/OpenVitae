@@ -37,8 +37,12 @@ export type SitePage = {
 };
 export type PageDocument = { version: 1 | 2; pages: SitePage[] };
 
+function cloneThroughProxies(pages: PageDocument): PageDocument {
+  return JSON.parse(JSON.stringify(pages));
+}
+
 export function migratePages(pages: PageDocument, hasLinks: boolean): PageDocument {
-  const copy = JSON.parse(JSON.stringify(pages)) as PageDocument;
+  const copy = cloneThroughProxies(pages);
   if (copy.version === 1) {
     copy.version = 2;
     if (!copy.pages[0].blocks.some((block) => block.type === "education")) {

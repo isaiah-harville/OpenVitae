@@ -59,7 +59,7 @@ def _fetch_json(url: str, *, timeout: int = 10) -> dict:
     req = urllib.request.Request(
         url, headers={"Accept": "application/json", "User-Agent": "OpenVitae"}
     )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310 (fixed hosts)
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
         return json.loads(resp.read())
 
 

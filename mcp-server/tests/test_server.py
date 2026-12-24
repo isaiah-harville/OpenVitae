@@ -5,7 +5,8 @@ import respx
 from mcp.server.mcpserver.exceptions import ToolError
 
 from openvitae_mcp import server
-from openvitae_mcp.client import OpenVitaeClient, Settings
+from openvitae_mcp.client import OpenVitaeClient
+from openvitae_mcp.settings import Settings
 
 BASE = "http://ov.test/api"
 

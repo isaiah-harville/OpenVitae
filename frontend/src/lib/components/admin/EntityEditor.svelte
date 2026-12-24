@@ -79,11 +79,9 @@ const first = $derived(
 );
 
 function start(item?: Entity) {
+  const values: Record<string, unknown> = { ...item };
   editing = item?.id ?? 0;
-  form = Object.fromEntries(fields.map(({ key }) => [
-    key,
-    item ? String((item as unknown as Record<string, unknown>)[key] ?? "") : "",
-  ]));
+  form = Object.fromEntries(fields.map(({ key }) => [key, String(values[key] ?? "")]));
   tagIds = item && "tags" in item ? item.tags.map((tag) => tag.id) : [];
   skillIds = item && "skills" in item ? item.skills.map((skill) => skill.id) : [];
   featured = item && "featured" in item ? item.featured : false;

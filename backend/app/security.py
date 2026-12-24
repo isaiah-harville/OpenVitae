@@ -15,8 +15,11 @@ settings = get_settings()
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="api/auth/login", auto_error=False)
 
 
+BCRYPT_MAX_BYTES = 72
+
+
 def _encode(password: str) -> bytes:
-    return password.encode("utf-8")[:72]
+    return password.encode("utf-8")[:BCRYPT_MAX_BYTES]
 
 
 def hash_password(password: str) -> str:

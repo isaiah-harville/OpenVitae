@@ -2,7 +2,7 @@
 import { ChevronLeft, ChevronRight, LayoutGrid } from "lucide-svelte";
 import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist";
 import { onDestroy } from "svelte";
-import { drawPage, openPdf } from "#lib/pdf.ts";
+import { drawn, drawPage, openPdf } from "#lib/pdf.ts";
 
 let { src, title, onfail }: { src: string; title: string; onfail: () => void } = $props();
 
@@ -56,7 +56,7 @@ $effect(() => {
     if (stale) return;
     task?.cancel();
     task = drawPage(pdfPage, target, { width, height });
-    task.promise.catch(() => {});
+    return drawn(task);
   });
   strip
     ?.querySelector(`[data-page="${number}"]`)
@@ -98,9 +98,7 @@ function thumbnail(node: HTMLCanvasElement, number: number) {
       observer.disconnect();
       doc
         .getPage(number)
-        .then((pdfPage) =>
-          drawPage(pdfPage, node, { width: 112, height: 80 }).promise.catch(() => {}),
-        );
+        .then((pdfPage) => drawn(drawPage(pdfPage, node, { width: 112, height: 80 })));
     },
     { root: strip, rootMargin: "0px 200px" },
   );
