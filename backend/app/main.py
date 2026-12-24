@@ -1,5 +1,6 @@
 from contextlib import asynccontextmanager
 
+from botocore.exceptions import BotoCoreError, ClientError
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -30,7 +31,7 @@ async def lifespan(app: FastAPI):
     run_migrations()
     try:
         ensure_bucket()
-    except Exception as exc:
+    except (BotoCoreError, ClientError) as exc:
         print(f"[startup] object storage not ready: {exc}")
     db = SessionLocal()
     try:

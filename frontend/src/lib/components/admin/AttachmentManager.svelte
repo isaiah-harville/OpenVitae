@@ -33,7 +33,9 @@ async function add(files: File[]) {
         uploads = uploads.map((u) => (u.id === id ? { ...u, fraction } : u));
       });
     } catch (error) {
-      throw new Error(`${file.name}: ${error instanceof Error ? error.message : error}`);
+      throw new Error(`${file.name}: ${error instanceof Error ? error.message : error}`, {
+        cause: error,
+      });
     } finally {
       uploads = uploads.filter((u) => u.id !== id);
     }
