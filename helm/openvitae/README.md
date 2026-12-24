@@ -135,4 +135,40 @@ rendered into a Secret. To manage it yourself, create a Secret with the keys
 `DATABASE_URL`, `JWT_SECRET`, `ADMIN_PASSWORD`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`
 and optionally `API_TOKEN`, and set `existingSecret=<name>`.
 
-See [values.yaml](values.yaml) for all options.
+## Log in through a proxy
+
+By default the admin logs in with a password (`auth.mode=jwt`). With `auth.mode=proxy` the
+app trusts a forward-auth proxy, such as Authelia or Authentik, that sends the identity as
+request headers:
+
+```yaml
+auth:
+  mode: proxy
+  proxy:
+    emailHeader: Remote-Email
+    groupsHeader: Remote-Groups
+ingress:
+  enabled: true
+  protectedAnnotations:
+    traefik.ingress.kubernetes.io/router.middlewares: apps-authelia-forwardauth@kubernetescrd
+```
+
+> The proxy must remove or overwrite these headers on incoming requests. Otherwise a visitor
+> can send `Remote-Email` and pose as the admin. Forward-auth middlewares that set
+> `authResponseHeaders` do this.
+
+`protectedAnnotations` adds a second Ingress that puts only `ingress.protectedPaths` (`/admin`
+and `/api`) behind the proxy. The public site and the S3 host stay open. Automation that uses
+`auth.apiToken` can't pass the proxy, so let it reach the API by an internal route.
+
+## Other options
+
+| Value | Meaning |
+| --- | --- |
+| `imagePullSecrets` | Pull secrets for every pod, such as `[{name: ghcr-pull-secret}]` |
+| `api.image.tag`, `frontend.image.tag` | The chart's `appVersion` when empty. `latest` follows `main`. |
+| `auth.apiToken` | A token for automation, such as the MCP server, sent as `Authorization: Bearer <token>`. Empty turns it off. |
+| `corsOrigins` | Origins that the API accepts, separated by commas. The ingress host when empty. |
+| `publicS3Url` | When empty and without `ingress.s3Host`, the address inside the cluster, which browsers can't reach |
+
+[values.yaml](values.yaml) lists every key with its default.
