@@ -1,12 +1,5 @@
 export type FileKind =
-  | "pdf"
-  | "deck"
-  | "image"
-  | "video"
-  | "audio"
-  | "document"
-  | "archive"
-  | "other";
+  "pdf" | "deck" | "image" | "video" | "audio" | "document" | "archive" | "other";
 
 const EXTENSION_TYPES: Record<string, string> = {
   pdf: "application/pdf",

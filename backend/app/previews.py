@@ -11,7 +11,6 @@ from .storage import delete_object, download_to, new_key, put_bytes
 log = logging.getLogger(__name__)
 
 PREVIEW_WIDTH = 1280
-# Tall pages (posters, receipts) are cropped to this height rather than rendered whole.
 MAX_PREVIEW_HEIGHT = 2400
 
 

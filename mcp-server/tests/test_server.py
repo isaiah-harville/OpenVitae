@@ -5,7 +5,8 @@ import respx
 from mcp.server.mcpserver.exceptions import ToolError
 
 from openvitae_mcp import server
-from openvitae_mcp.client import OpenVitaeClient, Settings
+from openvitae_mcp.client import OpenVitaeClient
+from openvitae_mcp.settings import Settings
 
 BASE = "http://ov.test/api"
 
@@ -115,13 +116,11 @@ def anyio_backend():
 def test_talk_video_upload_streams_to_storage(api, tmp_path):
     video = tmp_path / "keynote.mov"
     video.write_bytes(b"\x00" * 2048)
-    ticket = api.post("/uploads/talks/4/video/upload-url").respond(
-        json={
-            "upload_url": "https://s3.test/openvitae/talk-videos/k.mov?sig=1",
-            "key": "talk-videos/k.mov",
-            "headers": {"Content-Type": "video/quicktime"},
-        }
-    )
+    ticket = api.post("/uploads/talks/4/video/upload-url").respond(json={
+        "upload_url": "https://s3.test/openvitae/talk-videos/k.mov?sig=1",
+        "key": "talk-videos/k.mov",
+        "headers": {"Content-Type": "video/quicktime"},
+    })
     put = api.route(method="PUT", host="s3.test", path="/openvitae/talk-videos/k.mov").respond(200)
     done = api.post("/uploads/talks/4/video").respond(json={"id": 4, "video_url": "u"})
 
@@ -148,13 +147,11 @@ def test_remove_talk_attachment_validates_kind(api):
 def test_attach_file_uploads_to_storage_then_registers(api, tmp_path):
     notes = tmp_path / "handout.docx"
     notes.write_bytes(b"\x00" * 512)
-    ticket = api.post("/uploads/attachments/talks/4/upload-url").respond(
-        json={
-            "upload_url": "https://s3.test/openvitae/attachments/k.docx?sig=1",
-            "key": "attachments/k.docx",
-            "headers": {"Content-Type": "application/x"},
-        }
-    )
+    ticket = api.post("/uploads/attachments/talks/4/upload-url").respond(json={
+        "upload_url": "https://s3.test/openvitae/attachments/k.docx?sig=1",
+        "key": "attachments/k.docx",
+        "headers": {"Content-Type": "application/x"},
+    })
     put = api.route(method="PUT", host="s3.test", path="/openvitae/attachments/k.docx").respond(200)
     done = api.post("/uploads/attachments/talks/4").respond(
         json={"id": 7, "filename": "handout.docx"}

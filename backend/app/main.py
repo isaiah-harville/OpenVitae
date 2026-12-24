@@ -27,11 +27,10 @@ settings = get_settings()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Bring the schema up to date via Alembic (replaces create_all).
     run_migrations()
     try:
         ensure_bucket()
-    except Exception as exc:  # storage may not be ready yet; log and continue
+    except Exception as exc:
         print(f"[startup] object storage not ready: {exc}")
     db = SessionLocal()
     try:

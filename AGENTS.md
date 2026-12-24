@@ -6,9 +6,10 @@ A CV site and publication manager. `frontend/` is SvelteKit (bun), `backend/` is
 
 ## Commands
 
-- `make check`: hooks, lint, migrations, tests and build. It starts a throwaway Postgres in
+- `make check`: xfmt, migrations, tests and build. It starts a throwaway Postgres in
   Docker, or uses `TEST_DATABASE_URL`.
-- `make fmt`: format and autofix.
+- `xfmt .`: format, lint and run the checks in `xfmt.toml`, svelte-check and helm lint included.
+  Needs [xfmt](https://github.com/Harville-Labs/xfmt) 0.5.1.
 - `make up`: build and start the stack, then smoke-test it. Site and `/admin` on :3000, API
   docs on :8000/docs. `make smoke` reruns the smoke test; `docker compose down -v` wipes data.
 - `cd backend && uv run alembic revision --autogenerate -m "<change>"` after a model change.
@@ -25,10 +26,11 @@ A CV site and publication manager. `frontend/` is SvelteKit (bun), `backend/` is
 
 | Invariant | Enforced by |
 | --- | --- |
-| Python deps through uv, no requirements files | pre-commit `no-pip-requirements` |
-| JS deps through bun, no other lockfile | pre-commit `no-foreign-js-lockfiles` |
-| Object storage is SeaweedFS, no MinIO images | pre-commit `no-minio-images` |
-| No passlib; `jwt` and `bcrypt` only in `app/security.py` | ruff `TID251` |
+| Python deps through uv, no requirements files | xfmt `no-pip-requirements` |
+| JS deps through bun, no other lockfile | xfmt `no-foreign-js-lockfiles` |
+| Object storage is SeaweedFS, no MinIO images | xfmt `no-minio-images` |
+| No passlib; `jwt` and `bcrypt` only in `app/security.py` | xfmt `no-passlib`, `security-owns-tokens` |
+| Lockfiles match `pyproject.toml` | xfmt `backend-lockfile`, `mcp-lockfile` |
 | The MCP server only calls routes the API has | `backend/tests/test_mcp_routes.py` |
 | Browser URLs are signed for `S3_PUBLIC_ENDPOINT_URL`, server calls use `S3_ENDPOINT_URL` | `backend/tests/test_storage.py` |
 | Migrations match the models | `alembic check` in `make backend` |

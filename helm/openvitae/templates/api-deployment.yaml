@@ -15,7 +15,6 @@ spec:
       labels:
         {{- include "openvitae.selectorLabels" (dict "ctx" . "component" "api") | nindent 8 }}
       annotations:
-        # Roll the API pods when env (config/secret) changes.
         checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
     spec:
       {{- with .Values.imagePullSecrets }}

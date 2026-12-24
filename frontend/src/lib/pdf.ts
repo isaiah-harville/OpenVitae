@@ -28,6 +28,15 @@ export function fitScale(
   return Math.max(Math.min(box.width / page.width, box.height / page.height), 0.01);
 }
 
+/** Wait for a page to be drawn. Resizing or turning the page cancels a drawing, which is fine. */
+export async function drawn(task: Pick<RenderTask, "promise">): Promise<void> {
+  try {
+    await task.promise;
+  } catch (error) {
+    if (!(error instanceof Error && error.name === "RenderingCancelledException")) throw error;
+  }
+}
+
 /** Draw a page into canvas so it fits box, sharp on high-density screens. */
 export function drawPage(
   page: PDFPageProxy,

@@ -7,11 +7,9 @@ ENV UV_COMPILE_BYTECODE=1 \
 
 WORKDIR /app
 
-# Install dependencies first (cached unless lockfile changes)
 COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
 
-# App source + Alembic migrations (run on startup)
 COPY app ./app
 COPY migrations ./migrations
 COPY alembic.ini README.md ./

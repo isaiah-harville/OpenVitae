@@ -1,17 +1,16 @@
-"""Thin HTTP client for the OpenVitae API, configured from the environment."""
+"""Thin HTTP client for the OpenVitae API."""
 
 from __future__ import annotations
 
-import json
 import mimetypes
-import os
 import tempfile
 from contextlib import contextmanager
-from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 import httpx
+
+from .settings import Settings
 
 IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp", "image/gif"}
 MAX_IMAGE_BYTES = 8 * 1024 * 1024
@@ -46,36 +45,6 @@ class OpenVitaeError(RuntimeError):
     """An API call failed; the message carries the status and the API's detail."""
 
 
-@dataclass
-class Settings:
-    """Connection settings. See the README for what each variable does."""
-
-    url: str
-    api_token: str | None = None
-    email: str | None = None
-    password: str | None = None
-    extra_headers: dict[str, str] = field(default_factory=dict)
-    timeout: float = 30.0
-
-    @classmethod
-    def from_env(cls) -> Settings:
-        url = os.environ.get("OPENVITAE_URL", "http://localhost:8000").rstrip("/")
-        raw_headers = os.environ.get("OPENVITAE_HEADERS", "").strip()
-        headers: dict[str, str] = {}
-        if raw_headers:
-            parsed = json.loads(raw_headers)
-            if not isinstance(parsed, dict):
-                raise ValueError("OPENVITAE_HEADERS must be a JSON object")
-            headers = {str(k): str(v) for k, v in parsed.items()}
-        return cls(
-            url=url,
-            api_token=os.environ.get("OPENVITAE_API_TOKEN") or None,
-            email=os.environ.get("OPENVITAE_EMAIL") or None,
-            password=os.environ.get("OPENVITAE_PASSWORD") or None,
-            extra_headers=headers,
-        )
-
-
 class OpenVitaeClient:
     """Calls the OpenVitae REST API. Every path is relative to `/api`."""
 
@@ -90,14 +59,12 @@ class OpenVitaeClient:
         )
         self._bearer: str | None = settings.api_token
 
-    # ---- plumbing ----
     def _auth_headers(self) -> dict[str, str]:
         if self._bearer is None and self.settings.email and self.settings.password:
             self._bearer = self._login()
         return {"Authorization": f"Bearer {self._bearer}"} if self._bearer else {}
 
     def _login(self) -> str:
-        # OAuth2 password flow: form fields, with the email as the username.
         response = self._http.post(
             "/auth/login",
             data={"username": self.settings.email, "password": self.settings.password},
@@ -125,7 +92,6 @@ class OpenVitaeClient:
     def delete(self, path: str, **kwargs: Any) -> Any:
         return self.request("DELETE", path, **kwargs)
 
-    # ---- files ----
     def load_image(self, source: str) -> tuple[str, bytes, str]:
         """Read an image from a local path or an http(s) URL as (filename, bytes, type)."""
         if source.startswith(("http://", "https://")):
@@ -157,7 +123,6 @@ class OpenVitaeClient:
         name, content, content_type = self.load_image(source)
         return self.post(path, files={"file": (name, content, content_type)})
 
-    # ---- talk attachments (direct-to-storage uploads) ----
     @contextmanager
     def _local_file(self, source: str):
         """Yield (path, filename) for a local path, or for a URL streamed to a temp file."""

@@ -23,7 +23,6 @@ ORCID_RE = re.compile(r"^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$")
 ParsedPub = dict[str, str | int | None]
 
 
-# ---------- shared helpers ----------
 def _clean(value: str | None) -> str | None:
     if not value:
         return None
@@ -60,18 +59,17 @@ def _fetch_json(url: str, *, timeout: int = 10) -> dict:
     req = urllib.request.Request(
         url, headers={"Accept": "application/json", "User-Agent": "OpenVitae"}
     )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310 (fixed hosts)
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
         return json.loads(resp.read())
 
 
-# ---------- BibTeX ----------
 def parse_bibtex(text: str) -> list[ParsedPub]:
     """Parse a BibTeX string into publication dicts."""
     parser = BibTexParser(common_strings=True, ignore_nonstandard_types=False)
     parser.customization = convert_to_unicode
     try:
         db = bibtexparser.loads(text, parser=parser)
-    except Exception as exc:  # malformed input
+    except Exception as exc:
         raise HTTPException(status_code=400, detail="Could not parse BibTeX") from exc
 
     return [_map_bibtex_entry(e) for e in db.entries]
@@ -91,7 +89,6 @@ def _map_bibtex_entry(entry: dict) -> ParsedPub:
     }
 
 
-# ---------- ORCID ----------
 def fetch_orcid_works(orcid: str, *, enrich: bool = True, max_enrich: int = 60) -> list[ParsedPub]:
     """Fetch a researcher's works from the public ORCID API.
 
@@ -157,7 +154,6 @@ def _map_orcid_summary(summary: dict) -> ParsedPub:
     }
 
 
-# ---------- Crossref (DOI lookup) ----------
 def _crossref_message(doi: str) -> dict | None:
     try:
         data = _fetch_json(f"{CROSSREF_API}{urllib.parse.quote(doi.strip())}", timeout=8)

@@ -9,7 +9,6 @@ from .security import hash_password
 settings = get_settings()
 
 DEFAULT_THEME = {
-    # Named palette (colors live in the frontend CSS); plus the default color mode.
     "palette": "neutral",
     "defaultMode": "system",
 }
@@ -38,22 +37,18 @@ DEFAULT_PROFILE = {
 
 def seed(db: Session) -> None:
     if db.query(User).count() == 0:
-        db.add(
-            User(
-                email=settings.admin_email,
-                hashed_password=hash_password(settings.admin_password),
-                is_admin=True,
-            )
-        )
+        db.add(User(
+            email=settings.admin_email,
+            hashed_password=hash_password(settings.admin_password),
+            is_admin=True,
+        ))
 
     if db.get(SiteConfig, 1) is None:
-        db.add(
-            SiteConfig(
-                id=1,
-                profile=DEFAULT_PROFILE,
-                theme=DEFAULT_THEME,
-                features=DEFAULT_FEATURES,
-            )
-        )
+        db.add(SiteConfig(
+            id=1,
+            profile=DEFAULT_PROFILE,
+            theme=DEFAULT_THEME,
+            features=DEFAULT_FEATURES,
+        ))
 
     db.commit()

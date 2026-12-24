@@ -37,9 +37,12 @@ export type SitePage = {
 };
 export type PageDocument = { version: 1 | 2; pages: SitePage[] };
 
+function cloneThroughProxies(pages: PageDocument): PageDocument {
+  return JSON.parse(JSON.stringify(pages));
+}
+
 export function migratePages(pages: PageDocument, hasLinks: boolean): PageDocument {
-  // Page documents are JSON data; JSON cloning unwraps Svelte's reactive proxies.
-  const copy = JSON.parse(JSON.stringify(pages)) as PageDocument;
+  const copy = cloneThroughProxies(pages);
   if (copy.version === 1) {
     copy.version = 2;
     if (!copy.pages[0].blocks.some((block) => block.type === "education")) {
@@ -118,15 +121,13 @@ export function defaultPages(
   };
   return {
     version: 2,
-    pages: [
-      {
-        id: "home",
-        slug: "home",
-        title: "Home",
-        inNav: true,
-        blocks: types.filter(visible).map(createBlock),
-      },
-    ],
+    pages: [{
+      id: "home",
+      slug: "home",
+      title: "Home",
+      inNav: true,
+      blocks: types.filter(visible).map(createBlock),
+    }],
   };
 }
 

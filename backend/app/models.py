@@ -69,13 +69,9 @@ class SiteConfig(Base):
     __tablename__ = "site_config"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, default=1)
-    # Profile: name, title, bio, location, links, email, etc.
     profile: Mapped[dict] = mapped_column(JSONB, default=dict, nullable=False)
-    # Theme: palette colors, font, layout options.
     theme: Mapped[dict] = mapped_column(JSONB, default=dict, nullable=False)
-    # Feature flags: which sections/features of the public site are enabled.
     features: Mapped[dict] = mapped_column(JSONB, default=dict, nullable=False)
-    # Null means an existing site still uses the original homepage renderer.
     pages: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
     headshot_key: Mapped[str | None] = mapped_column(String(512), nullable=True)
     updated_at: Mapped[datetime] = mapped_column(
@@ -89,7 +85,6 @@ class Tag(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     name: Mapped[str] = mapped_column(String(128), unique=True, nullable=False)
     slug: Mapped[str] = mapped_column(String(128), unique=True, index=True, nullable=False)
-    # Optional palette color (hex like "#7c3aed" or a palette token) for tag chips.
     color: Mapped[str | None] = mapped_column(String(32), nullable=True)
 
     publications: Mapped[list["Publication"]] = relationship(
@@ -109,9 +104,7 @@ class Publication(Base):
     abstract: Mapped[str | None] = mapped_column(Text, nullable=True)
     doi: Mapped[str | None] = mapped_column(String(255), nullable=True)
     url: Mapped[str | None] = mapped_column(String(1024), nullable=True)
-    # Object-storage key of the uploaded PDF, if any.
     file_key: Mapped[str | None] = mapped_column(String(512), nullable=True)
-    # Pinned/featured publications surface on the home page preview.
     featured: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False, index=True)
     sort_order: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
@@ -131,11 +124,8 @@ class Talk(Base):
     event_date: Mapped[date | None] = mapped_column(Date, nullable=True, index=True)
     url: Mapped[str | None] = mapped_column(String(1024), nullable=True)
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
-    # Object-storage key of uploaded slides (PDF or a presentation file), if any.
     file_key: Mapped[str | None] = mapped_column(String(512), nullable=True)
-    # Rendered first page of PDF slides, shown as the talk's thumbnail.
     file_preview_key: Mapped[str | None] = mapped_column(String(512), nullable=True)
-    # Object-storage key of an uploaded recording, if any.
     video_key: Mapped[str | None] = mapped_column(String(512), nullable=True)
     sort_order: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
@@ -171,11 +161,9 @@ class Project(Base):
     name: Mapped[str] = mapped_column(String(512), nullable=False)
     slug: Mapped[str] = mapped_column(String(512), unique=True, index=True, nullable=False)
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
-    # Long-form markdown body shown on the project detail page.
     content: Mapped[str | None] = mapped_column(Text, nullable=True)
     url: Mapped[str | None] = mapped_column(String(1024), nullable=True)
     source_url: Mapped[str | None] = mapped_column(String(1024), nullable=True)
-    # Ordered list of object-storage keys for screenshots.
     screenshot_keys: Mapped[list] = mapped_column(JSONB, default=list, nullable=False)
     sort_order: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

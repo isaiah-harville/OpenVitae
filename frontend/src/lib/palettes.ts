@@ -1,5 +1,3 @@
-// Named palettes. Colors live in app.css; this registry drives the admin picker.
-
 export type Palette = { id: string; name: string; swatch: string };
 
 export const DEFAULT_PALETTE = "neutral";
@@ -17,11 +15,7 @@ export const PALETTES: Palette[] = [
 
 export type ThemeConfig = {
   palette?: string;
-  // Optional advanced override: a custom accent (hex). When set, it overrides the
-  // palette's primary color via an inline style on <html>.
   customPrimary?: string;
-  // Default color mode for first-time visitors.
   defaultMode?: "light" | "dark" | "system";
-  // Public homepage layout: "linear" stacks sections; "pages" shows them as tabs.
   layout?: "linear" | "pages";
 };

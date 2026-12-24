@@ -70,7 +70,6 @@ def get_page_image(key: str, db: Session = Depends(get_db)):
 
 
 DOC_TYPES = {"application/pdf"}
-# Slides and similar talk attachments: PDF + common presentation formats.
 SLIDE_TYPES = DOC_TYPES | {
     "application/vnd.ms-powerpoint",
     "application/vnd.openxmlformats-officedocument.presentationml.presentation",

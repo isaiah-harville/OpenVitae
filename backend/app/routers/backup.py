@@ -162,7 +162,6 @@ def export_backup(db: Session = Depends(get_db), _: User = Depends(get_current_u
         "assets": [],
     }
 
-    # Spool to disk past 64 MB: talk recordings can be far larger than memory allows.
     buffer = tempfile.SpooledTemporaryFile(max_size=64 * 1024 * 1024)
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as zf:
         for key in dict.fromkeys(asset_keys):
@@ -209,7 +208,6 @@ async def restore_backup(
                 status_code=400, detail="Backup has an invalid page layout"
             ) from exc
 
-    # Wipe existing content (publications/talks/projects/skills/tags) and reset config.
     db.query(Publication).delete()
     db.query(Talk).delete()
     db.query(Project).delete()
@@ -218,19 +216,16 @@ async def restore_backup(
     db.query(BlogPost).delete()
     db.flush()
 
-    # Re-upload assets, preserving their original keys.
     for asset in data.get("assets", []):
         content = zf.read(f"assets/{asset['key']}")
         put_bytes(asset["key"], content, asset.get("content_type", "application/octet-stream"))
 
-    # Tags (slug -> Tag).
     tags_by_slug: dict[str, Tag] = {}
     for t in data.get("tags", []):
         tag = Tag(name=t["name"], slug=t["slug"], color=t.get("color"))
         db.add(tag)
         tags_by_slug[t["slug"]] = tag
 
-    # Skills (slug -> Skill).
     skills_by_slug: dict[str, Skill] = {}
     for s in data.get("skills", []):
         skill = Skill(
@@ -265,22 +260,20 @@ async def restore_backup(
         db.add(project)
 
     for post in data.get("blog_posts", []):
-        db.add(
-            BlogPost(
-                attachments=_attachments(post.get("attachments", [])),
-                slug=post["slug"],
-                title=post["title"],
-                excerpt=post.get("excerpt", ""),
-                content=post.get("content", ""),
-                published=post.get("published", False),
-                published_at=datetime.fromisoformat(post["published_at"])
-                if post.get("published_at")
-                else None,
-                created_at=datetime.fromisoformat(post["created_at"])
-                if post.get("created_at")
-                else None,
-            )
-        )
+        db.add(BlogPost(
+            attachments=_attachments(post.get("attachments", [])),
+            slug=post["slug"],
+            title=post["title"],
+            excerpt=post.get("excerpt", ""),
+            content=post.get("content", ""),
+            published=post.get("published", False),
+            published_at=datetime.fromisoformat(post["published_at"])
+            if post.get("published_at")
+            else None,
+            created_at=datetime.fromisoformat(post["created_at"])
+            if post.get("created_at")
+            else None,
+        ))
 
     config = db.get(SiteConfig, 1)
     if config is None:

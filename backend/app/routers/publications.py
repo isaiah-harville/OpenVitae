@@ -42,7 +42,6 @@ def list_publications(
     elif sort == "date_desc":
         query = query.order_by(Publication.year.desc().nullslast(), Publication.id.desc())
     else:
-        # Default: featured first, then the admin's manual order.
         query = query.order_by(
             Publication.featured.desc(),
             Publication.sort_order,
