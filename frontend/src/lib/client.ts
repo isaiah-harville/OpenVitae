@@ -205,7 +205,6 @@ export const api = {
   removeAttachment: (id: number) =>
     req<void>(`/api/uploads/attachments/${id}`, { method: "DELETE" }),
 
-  // Backup downloads a zip; restore uploads one.
   async downloadBackup(): Promise<Blob> {
     const headers = new Headers();
     if (token()) headers.set("Authorization", `Bearer ${token()}`);

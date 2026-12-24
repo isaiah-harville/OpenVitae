@@ -1,11 +1,3 @@
-# Pre-commit hooks for OpenVitae.
-#
-#   Install once:  pipx install pre-commit   (or: uv tool install pre-commit)
-#                  pre-commit install
-#   Run manually:  pre-commit run --all-files
-#
-# Backend is linted/formatted with ruff; frontend with Biome (via bun); uv keeps the
-# backend lockfile in sync — matching the project toolchain.
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
@@ -68,7 +60,6 @@ repos:
         pass_filenames: false
         files: ^helm/
 
-      # uv project lives in backend/, so run uv there rather than at the repo root.
       - id: uv-lock
         name: uv lock (backend)
         language: system

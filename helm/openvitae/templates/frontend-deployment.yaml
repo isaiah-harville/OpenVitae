@@ -35,7 +35,6 @@ spec:
             - name: http
               containerPort: {{ .Values.frontend.service.port }}
           env:
-            # SSR + the /api proxy route call the API service over the cluster network.
             - name: SERVER_API_URL
               value: {{ include "openvitae.apiInternalUrl" . | quote }}
             {{- range $k, $v := .Values.frontend.extraEnv }}

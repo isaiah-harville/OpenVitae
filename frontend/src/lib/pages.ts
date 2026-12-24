@@ -38,7 +38,6 @@ export type SitePage = {
 export type PageDocument = { version: 1 | 2; pages: SitePage[] };
 
 export function migratePages(pages: PageDocument, hasLinks: boolean): PageDocument {
-  // Page documents are JSON data; JSON cloning unwraps Svelte's reactive proxies.
   const copy = JSON.parse(JSON.stringify(pages)) as PageDocument;
   if (copy.version === 1) {
     copy.version = 2;
@@ -118,15 +117,13 @@ export function defaultPages(
   };
   return {
     version: 2,
-    pages: [
-      {
-        id: "home",
-        slug: "home",
-        title: "Home",
-        inNav: true,
-        blocks: types.filter(visible).map(createBlock),
-      },
-    ],
+    pages: [{
+      id: "home",
+      slug: "home",
+      title: "Home",
+      inNav: true,
+      blocks: types.filter(visible).map(createBlock),
+    }],
   };
 }
 

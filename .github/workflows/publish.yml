@@ -46,9 +46,6 @@ jobs:
         uses: docker/metadata-action@v5
         with:
           images: ghcr.io/${{ github.repository_owner }}/openvitae/${{ matrix.service }}
-          # `latest` on every push to the default branch; semver tags (e.g. v1.2.3
-          # -> 1.2.3 and 1.2) on a cut tag. No sha/branch tags — nothing else
-          # lands in the registry.
           tags: |
             type=raw,value=latest,enable={{is_default_branch}}
             type=semver,pattern={{version}}
@@ -62,17 +59,11 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          # Don't publish provenance/SBOM attestations — they show up as extra
-          # "untagged" manifests in GHCR. Keep the registry to just the tagged
-          # multi-arch image.
           provenance: false
           sbom: false
           cache-from: type=gha,scope=${{ matrix.service }}
           cache-to: type=gha,mode=max,scope=${{ matrix.service }}
 
-      # Prune orphaned untagged versions (e.g. the digest the previous `latest`
-      # pointed at). Multi-arch aware: keeps the per-platform child manifests the
-      # current tags still reference, deleting only true orphans.
       - name: Delete untagged versions
         uses: dataaxiom/ghcr-cleanup-action@v1
         with:

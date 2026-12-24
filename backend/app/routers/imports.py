@@ -41,17 +41,15 @@ def _persist_pubs(db: Session, parsed: list[ParsedPub]) -> ImportResult:
             skipped += 1
             continue
 
-        db.add(
-            Publication(
-                title=title,
-                authors=item.get("authors"),
-                venue=item.get("venue"),
-                year=item.get("year"),
-                doi=item.get("doi"),
-                url=item.get("url"),
-                abstract=item.get("abstract"),
-            )
-        )
+        db.add(Publication(
+            title=title,
+            authors=item.get("authors"),
+            venue=item.get("venue"),
+            year=item.get("year"),
+            doi=item.get("doi"),
+            url=item.get("url"),
+            abstract=item.get("abstract"),
+        ))
         if doi:
             seen_dois.add(doi)
         seen_titles.add(norm)
@@ -142,7 +140,6 @@ def import_github(username: str, _: User = Depends(get_current_user)):
     if u.get("twitter_username"):
         socials.append({"platform": "x", "url": f"https://x.com/{u['twitter_username']}"})
 
-    # Prefer the rich profile README (Markdown) over the one-line bio when present.
     bio = _fetch_profile_readme(username) or u.get("bio")
 
     return {
@@ -166,8 +163,6 @@ def import_github_headshot(
     if not avatar_url:
         raise HTTPException(status_code=404, detail="No avatar on that profile")
 
-    # avatar_url is supplied by the GitHub API (avatars.githubusercontent.com), not the
-    # caller, so this is not an open SSRF vector.
     req = urllib.request.Request(avatar_url, headers={"User-Agent": "OpenVitae"})
     try:
         with urllib.request.urlopen(req, timeout=10) as resp:  # noqa: S310

@@ -77,7 +77,6 @@ def _clean(fields: dict[str, Any], allowed: set[str]) -> dict[str, Any]:
     return fields
 
 
-# ---------------------------------------------------------------- site config
 @mcp.tool(annotations=READ)
 def get_site_config() -> dict:
     """Return the full site config: profile, theme, features, pages, headshot_url."""
@@ -126,7 +125,6 @@ def upload_headshot(source: str) -> dict:
         raise ToolError(str(exc)) from exc
 
 
-# ---------------------------------------------------------------- projects
 PROJECT_FIELDS = {
     "name",
     "description",
@@ -225,7 +223,6 @@ def remove_project_screenshot(project_id: int, index: int) -> dict:
     return call("DELETE", f"/uploads/projects/{project_id}/screenshots", params={"index": index})
 
 
-# ---------------------------------------------------------------- skills & tags
 @mcp.tool(annotations=READ)
 def list_skills() -> list[dict]:
     """List skills (id, name, category, color) in display order."""
@@ -271,7 +268,6 @@ def delete_tag(tag_id: int) -> str:
     return f"Deleted tag {tag_id}"
 
 
-# ---------------------------------------------------------------- publications
 PUBLICATION_FIELDS = {
     "title",
     "authors",
@@ -327,7 +323,6 @@ def import_publications_bibtex(bibtex: str) -> dict:
     return call("POST", "/import/bibtex", json={"bibtex": bibtex})
 
 
-# ---------------------------------------------------------------- talks
 TALK_FIELDS = {"title", "event", "location", "event_date", "url", "description", "sort_order"}
 
 
@@ -414,7 +409,6 @@ def remove_attachment(attachment_id: int) -> str:
     return f"Removed attachment {attachment_id}"
 
 
-# ---------------------------------------------------------------- blog
 BLOG_FIELDS = {"title", "excerpt", "content", "published"}
 
 
@@ -446,7 +440,6 @@ def delete_blog_post(post_id: int) -> str:
     return f"Deleted blog post {post_id}"
 
 
-# ---------------------------------------------------------------- entry point
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(

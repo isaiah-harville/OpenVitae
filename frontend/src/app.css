@@ -120,8 +120,6 @@ a {
   color: var(--site-accent);
 }
 @layer components {
-  /* Raw form controls styled to match Sivir's <Input> so every admin field has the same
-   height, type size, fill, and focus ring. */
   .site-field {
     display: block;
     width: 100%;
@@ -204,7 +202,6 @@ a {
   vertical-align: middle;
 }
 @layer components {
-  /* Small square icon buttons used across the admin (reorder, remove). */
   .admin-icon {
     display: inline-grid;
     place-items: center;

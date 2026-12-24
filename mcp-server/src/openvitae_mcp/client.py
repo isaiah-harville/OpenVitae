@@ -90,14 +90,12 @@ class OpenVitaeClient:
         )
         self._bearer: str | None = settings.api_token
 
-    # ---- plumbing ----
     def _auth_headers(self) -> dict[str, str]:
         if self._bearer is None and self.settings.email and self.settings.password:
             self._bearer = self._login()
         return {"Authorization": f"Bearer {self._bearer}"} if self._bearer else {}
 
     def _login(self) -> str:
-        # OAuth2 password flow: form fields, with the email as the username.
         response = self._http.post(
             "/auth/login",
             data={"username": self.settings.email, "password": self.settings.password},
@@ -125,7 +123,6 @@ class OpenVitaeClient:
     def delete(self, path: str, **kwargs: Any) -> Any:
         return self.request("DELETE", path, **kwargs)
 
-    # ---- files ----
     def load_image(self, source: str) -> tuple[str, bytes, str]:
         """Read an image from a local path or an http(s) URL as (filename, bytes, type)."""
         if source.startswith(("http://", "https://")):
@@ -157,7 +154,6 @@ class OpenVitaeClient:
         name, content, content_type = self.load_image(source)
         return self.post(path, files={"file": (name, content, content_type)})
 
-    # ---- talk attachments (direct-to-storage uploads) ----
     @contextmanager
     def _local_file(self, source: str):
         """Yield (path, filename) for a local path, or for a URL streamed to a temp file."""

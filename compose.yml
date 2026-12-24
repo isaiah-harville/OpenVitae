@@ -19,8 +19,6 @@ services:
       - "5432:5432"
 
   s3:
-    # S3-compatible object storage for headshots, screenshots, and papers: SeaweedFS
-    # in single-process "mini" mode. (MinIO no longer publishes container images.)
     image: chrislusf/seaweedfs:4.54
     restart: unless-stopped
     command: ["mini", "-dir=/data", "-s3.port=9000", "-bucket=${S3_BUCKET:-openvitae}"]
@@ -35,10 +33,9 @@ services:
       timeout: 5s
       retries: 20
     ports:
-      - "9000:9000" # S3 API
+      - "9000:9000"
     networks:
       default:
-        # Older .env files point S3_ENDPOINT_URL at http://minio:9000.
         aliases: [minio]
 
   api:
@@ -78,7 +75,6 @@ services:
     depends_on:
       - api
     environment:
-      # SSR calls the API directly; browser calls /api are proxied here at runtime.
       SERVER_API_URL: ${SERVER_API_URL:-http://api:8000}
     ports:
       - "3000:3000"

@@ -6,14 +6,12 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints
 from .page_schema import PageDocument
 
 
-# ---- Shared ----
 class ReorderRequest(BaseModel):
     """Ordered list of ids; index becomes the new sort_order."""
 
     ids: list[int]
 
 
-# ---- Auth ----
 class Token(BaseModel):
     access_token: str
     token_type: str = "bearer"
@@ -29,10 +27,9 @@ class UserOut(BaseModel):
 class AuthMode(BaseModel):
     """How the admin UI should authenticate: built-in JWT login or a forward-auth proxy."""
 
-    mode: str  # "jwt" | "proxy"
+    mode: str
 
 
-# ---- Site config ----
 class SiteConfigBase(BaseModel):
     profile: dict = {}
     theme: dict = {}
@@ -53,7 +50,6 @@ class SiteConfigOut(SiteConfigBase):
     updated_at: datetime | None = None
 
 
-# ---- Blog ----
 BlogTitle = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=512)]
 
 
@@ -107,7 +103,6 @@ class BlogPostSummary(BaseModel):
     published_at: datetime
 
 
-# ---- Tags ----
 class TagOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: int
@@ -126,7 +121,6 @@ class TagUpdate(BaseModel):
     color: str | None = None
 
 
-# ---- Publications ----
 class PublicationBase(BaseModel):
     title: str
     authors: str | None = None
@@ -164,7 +158,6 @@ class PublicationOut(PublicationBase):
     file_url: str | None = None
 
 
-# ---- Publication import ----
 class BibtexImportRequest(BaseModel):
     bibtex: str
 
@@ -186,7 +179,6 @@ class ImportResult(BaseModel):
     titles: list[str] = []
 
 
-# ---- Talks ----
 class TalkBase(BaseModel):
     title: str
     event: str | None = None
@@ -231,7 +223,6 @@ class UploadRequest(BaseModel):
 class UploadTicket(BaseModel):
     upload_url: str
     key: str
-    # Headers the PUT must send unchanged; they are part of the signature.
     headers: dict[str, str]
 
 
@@ -243,7 +234,6 @@ class AttachmentComplete(UploadComplete):
     filename: str = Field(min_length=1, max_length=255)
 
 
-# ---- Skills ----
 class SkillBase(BaseModel):
     name: str
     category: str | None = None
@@ -268,7 +258,6 @@ class SkillOut(SkillBase):
     slug: str
 
 
-# ---- Projects ----
 class ProjectBase(BaseModel):
     name: str
     description: str | None = None

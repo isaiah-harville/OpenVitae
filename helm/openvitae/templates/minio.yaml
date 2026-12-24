@@ -38,8 +38,6 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       containers:
-        # SeaweedFS in single-process "mini" mode, serving S3 on :9000. The values
-        # keep the `minio` name so existing overrides continue to apply.
         - name: s3
           image: {{ .Values.minio.image | quote }}
           args:

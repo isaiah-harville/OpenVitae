@@ -3,7 +3,6 @@ import type { SiteConfig } from "./api.ts";
 type Profile = SiteConfig["profile"];
 export type ProfileLink = { label: string; url: string };
 
-// Display names for the platforms people usually type in the Social links editor.
 const PLATFORM_NAMES: Record<string, string> = {
   github: "GitHub",
   gitlab: "GitLab",

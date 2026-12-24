@@ -12,12 +12,10 @@ from .database import get_db
 from .models import User
 
 settings = get_settings()
-# auto_error=False so proxy (forward-auth) mode isn't forced to send a bearer token.
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="api/auth/login", auto_error=False)
 
 
 def _encode(password: str) -> bytes:
-    # bcrypt only considers the first 72 bytes; truncate to stay within its limit.
     return password.encode("utf-8")[:72]
 
 
@@ -61,7 +59,6 @@ def _user_from_proxy(request: Request, db: Session) -> User:
     if user is None:
         if not settings.proxy_auth_auto_provision:
             raise CREDENTIALS_EXCEPTION
-        # No usable local password; auth is delegated to the proxy.
         user = User(email=email, hashed_password="!", is_admin=True)
         db.add(user)
         db.commit()
