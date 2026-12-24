@@ -9,7 +9,7 @@ A CV site and publication manager. `frontend/` is SvelteKit (bun), `backend/` is
 - `make check`: xfmt, migrations, tests and build. It starts a throwaway Postgres in
   Docker, or uses `TEST_DATABASE_URL`.
 - `xfmt .`: format, lint and run the checks in `xfmt.toml`, svelte-check and helm lint included.
-  Needs [xfmt](https://github.com/Harville-Labs/xfmt) 0.5.1.
+  Needs [xfmt](https://github.com/Harville-Labs/xfmt) 0.6.0.
 - `make up`: build and start the stack, then smoke-test it. Site and `/admin` on :3000, API
   docs on :8000/docs. `make smoke` reruns the smoke test; `docker compose down -v` wipes data.
 - `cd backend && uv run alembic revision --autogenerate -m "<change>"` after a model change.

@@ -30,10 +30,14 @@ function toggleFullscreen() {
   else panel?.requestFullscreen();
 }
 
+const openInTab = () => window.open(file.url, "_blank", "noopener");
+
 async function download() {
   if (file.downloadUrl) return void (window.location.href = file.downloadUrl);
   try {
-    const blob = await (await fetch(file.url)).blob();
+    const response = await fetch(file.url);
+    if (!response.ok) return void openInTab();
+    const blob = await response.blob();
     const link = Object.assign(document.createElement("a"), {
       href: URL.createObjectURL(blob),
       download: file.filename,
@@ -41,7 +45,7 @@ async function download() {
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   } catch {
-    window.open(file.url, "_blank", "noopener");
+    openInTab();
   }
 }
 </script>
